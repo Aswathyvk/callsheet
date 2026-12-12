@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>Call Sheet 🎬</title>
+<style>
+:root{
+  --ink:#0f1115; --ink-2:#181b22; --ink-3:#242833;
+  --bg:#f5f2ea; --card:#ffffff;
+  --gold:#ffc933; --gold-2:#ffb200; --gold-soft:#fff3c4;
+  --line:#e8e3d6; --muted:#78756c;
+  --ok:#2f9e59; --danger:#e0453e;
+  --radius:18px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+  --shadow:0 18px 40px -20px rgba(15,17,21,.35), 0 4px 12px rgba(15,17,21,.06);
+  --shadow-sm:0 2px 10px rgba(15,17,21,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  max-width:760px; margin:auto; padding:0 16px 120px;
+  background:
+    radial-gradient(1100px 500px at 100% -10%, #fff4c8 0%, transparent 55%),
+    radial-gradient(900px 500px at -10% 15%, #e6edff 0%, transparent 55%),
+    radial-gradient(700px 400px at 50% 110%, #ffe9d6 0%, transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  animation:fadeIn .6s var(--ease) both;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes riseSmall{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.94);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+@keyframes sweep{0%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(220%) skewX(-20deg)}}
+@keyframes spinTape{0%{background-position:0 0}100%{background-position:72px 0}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 10px 24px -10px rgba(255,178,0,.55), 0 0 0 0 rgba(255,201,51,.55)}50%{box-shadow:0 10px 30px -8px rgba(255,178,0,.75), 0 0 0 12px rgba(255,201,51,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes clap{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(4deg)}100%{transform:rotate(0)}}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-120px) scale(.6);opacity:0}}
+
+/* ================= HEADER ================= */
+.hdr{
+  position:relative; overflow:hidden;
+  margin:0 -16px 26px; padding:34px 22px 30px;
+  background:
+    linear-gradient(160deg, #1c1f27 0%, #0f1115 60%, #171a20 100%);
+  color:var(--gold);
+  text-align:center;
+  border-bottom:14px solid transparent;
+  border-image:repeating-linear-gradient(135deg,var(--gold) 0 18px,var(--ink) 18px 36px) 14;
+  animation:rise .6s var(--ease) both;
+}
+.hdr::before{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(600px 200px at 50% -40%, rgba(255,201,51,.28), transparent 70%);
+  pointer-events:none;
+}
+.hdr::after{
+  content:""; position:absolute; top:0; left:0; width:60%; height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+  animation:sweep 6s var(--ease) infinite;
+  pointer-events:none;
+}
+.hdr h1{
+  margin:0; position:relative;
+  font-size:clamp(1.35rem,4.2vw,1.75rem);
+  letter-spacing:.18em; text-transform:uppercase; font-weight:900;
+  display:inline-flex; align-items:center; gap:10px;
+}
+.clap{
+  display:inline-block; transform-origin:70% 80%;
+  animation:clap 4.5s var(--ease) infinite;
+  filter:drop-shadow(0 4px 10px rgba(255,201,51,.4));
+}
+.tag{
+  position:relative; display:inline-block; margin-top:8px;
+  font-size:.72rem; letter-spacing:.28em; text-transform:uppercase;
+  color:#d8d3c4; font-weight:600;
+}
+.tag b{color:var(--gold)}
+
+/* ================= SECTIONS ================= */
+h2{
+  font-size:.78rem; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--muted); margin:30px 0 12px; font-weight:800;
+  display:flex; align-items:center; gap:10px;
+}
+h2::before{
+  content:""; width:18px; height:3px; border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-2));
+  box-shadow:0 0 12px rgba(255,201,51,.6);
+}
+
+#editor > form, #editor > .block, #sample{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius); padding:20px; box-shadow:var(--shadow-sm);
+  transition:box-shadow .35s var(--ease), transform .35s var(--ease), border-color .25s;
+  animation:rise .55s var(--ease) both;
+}
+#editor > form:nth-of-type(1){animation-delay:.05s}
+#editor > form:nth-of-type(2){animation-delay:.1s}
+#editor > form:nth-of-type(3){animation-delay:.15s}
+#editor > .block{animation-delay:.2s}
+#editor > form:hover, #editor > .block:hover{
+  box-shadow:var(--shadow); border-color:#ded8c7; transform:translateY(-2px);
+}
+form{display:grid; gap:14px}
+
+/* ================= CONTROLS ================= */
+label{
+  display:grid; gap:6px; font-size:.76rem; font-weight:800;
+  color:#5c5a54; letter-spacing:.06em; text-transform:uppercase;
+}
+input,textarea,button{font:inherit; color:var(--ink); width:100%}
+input,textarea{
+  padding:13px 15px; border:1.5px solid var(--line); border-radius:12px;
+  background:#fdfcf8;
+  transition:border-color .2s, box-shadow .25s, background .2s, transform .15s;
+}
+input:hover,textarea:hover{border-color:#d6d0bf}
+input:focus,textarea:focus{
+  outline:none; border-color:var(--gold-2); background:#fff;
+  box-shadow:0 0 0 4px rgba(255,201,51,.22);
+  transform:translateY(-1px);
+}
+textarea{min-height:80px; resize:vertical}
+
+button{
+  position:relative; overflow:hidden;
+  background:linear-gradient(160deg,var(--ink-2),var(--ink));
+  color:#fff; border:0; cursor:pointer;
+  border-radius:12px; padding:13px 18px; font-weight:800; letter-spacing:.02em;
+  transition:transform .18s var(--ease), box-shadow .25s, filter .2s;
+}
+button::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  transform:translateX(-120%); transition:transform .6s var(--ease);
+  pointer-events:none;
+}
+button:hover::after{transform:translateX(120%)}
+button:hover{transform:translateY(-2px); box-shadow:0 12px 26px -12px rgba(15,17,21,.55)}
+button:active{transform:translateY(0) scale(.98)}
+button:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+
+/* Primary CTA — gold, pulsing */
+#sample{
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold-2) 100%);
+  color:var(--ink); font-size:1rem; padding:16px;
+  box-shadow:0 10px 24px -10px rgba(255,178,0,.55);
+  animation:pop .6s var(--ease-back) both, pulseGlow 2.6s var(--ease) .8s infinite;
+}
+
+/* ================= SHEET ================= */
+#sheet{
+  position:relative;
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius); padding:24px; margin-top:30px;
+  box-shadow:var(--shadow);
+  animation:rise .6s var(--ease) both;
+  overflow:hidden;
+}
+/* film-strip perforations on top edge */
+#sheet::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:14px;
+  background:
+    radial-gradient(circle at 6px 7px, var(--bg) 4px, transparent 4.5px) 0 0/24px 14px repeat-x;
+  opacity:.9;
+}
+#sheet::after{
+  content:""; position:absolute; inset:auto 0 0 0; height:6px;
+  background:repeating-linear-gradient(135deg,var(--gold) 0 14px,var(--ink) 14px 28px);
+}
+#sheet h2:first-of-type{
+  margin:6px 0 4px; font-size:1.3rem; letter-spacing:0;
+  text-transform:none; color:var(--ink);
+}
+#sheet h2:first-of-type::before{display:none}
+.loc{
+  color:var(--muted); font-size:.95rem; margin:0 0 18px;
+  display:flex; align-items:center; gap:8px;
+  animation:riseSmall .5s var(--ease) both .05s;
+}
+.loc .pin{
+  width:22px; height:22px; border-radius:50%;
+  display:inline-grid; place-items:center; font-size:.8rem;
+  background:var(--gold-soft); color:#7a5c00; flex:none;
+}
+
+/* Big call time card */
+.call{
+  position:relative; overflow:hidden;
+  background:
+    linear-gradient(135deg,var(--gold) 0%, var(--gold-2) 100%);
+  color:var(--ink);
+  border-radius:16px; padding:20px 18px; text-align:center;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.10), 0 12px 30px -14px rgba(255,178,0,.7);
+  
+}
+.call .k{
+  font-size:.7rem; letter-spacing:.28em; font-weight:900;
+  opacity:.65; text-transform:uppercase;
+}
+.call .v{
+  font-size:clamp(1.9rem,7vw,2.6rem); font-weight:900;
+  letter-spacing:.04em; line-height:1.05;
+  font-variant-numeric:tabular-nums;
+}
+.call::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  animation:sweep 4s var(--ease) infinite;
+  pointer-events:none;
+}
+
+/* ================= TABLES ================= */
+table{width:100%; border-collapse:separate; border-spacing:0 8px; margin-top:4px}
+tr{
+  animation:riseSmall .45s var(--ease) both;
+}
+tr:nth-child(1){animation-delay:.05s}
+tr:nth-child(2){animation-delay:.1s}
+tr:nth-child(3){animation-delay:.15s}
+tr:nth-child(4){animation-delay:.2s}
+tr:nth-child(5){animation-delay:.25s}
+tr:nth-child(6){animation-delay:.3s}
+td{
+  padding:14px 10px; vertical-align:middle; overflow-wrap:anywhere;
+  background:#faf7ef; transition:background .25s var(--ease), transform .25s var(--ease);
+}
+tr:hover td{background:#fff3d1}
+td:first-child{
+  width:5.4em; font-weight:900; font-variant-numeric:tabular-nums;
+  color:var(--gold); background:var(--ink)!important;
+  border-radius:12px 0 0 12px; text-align:center; font-size:.9rem;
+  letter-spacing:.04em;
+}
+td:nth-child(2){padding-left:16px; font-weight:600; border-radius:0 12px 12px 0}
+td:last-child:not(:nth-child(2)){border-radius:0 12px 12px 0}
+td button{
+  width:38px; padding:6px; margin:0;
+  background:#fff; color:var(--danger);
+  border:1px solid var(--line); font-weight:900; border-radius:10px;
+  transition:transform .2s var(--ease-back), background .2s, color .2s, border-color .2s;
+}
+td button:hover{background:var(--danger); color:#fff; border-color:var(--danger); transform:rotate(-8deg) scale(1.06)}
+td:has(button){width:52px; background:transparent!important}
+
+.empty{
+  color:var(--muted); font-style:italic; padding:10px 2px; margin:0;
+  animation:riseSmall .5s var(--ease) both;
+}
+
+/* ================= ACTION BAR ================= */
+.noprint{
+  position:sticky; bottom:14px; z-index:20;
+  display:flex; gap:10px; flex-wrap:wrap; margin-top:24px;
+  padding:10px; border-radius:16px;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);
+  box-shadow:0 12px 34px -16px rgba(15,17,21,.3);
+  animation:rise .6s var(--ease) both .2s;
+}
+.noprint button{flex:1; min-width:140px; background:linear-gradient(160deg,var(--ink-2),var(--ink))}
+#share{background:linear-gradient(135deg,#33b06a,#248a51)}
+#print{background:linear-gradient(135deg,#4a63ff,#2f45c5)}
+#copy{background:linear-gradient(135deg,var(--gold-2),var(--gold)); color:var(--ink)}
+
+/* ================= MESSAGE ================= */
+#msg{
+  min-height:1.2em; font-size:.86rem; color:var(--ok); font-weight:700; margin:0;
+}
+#msg:empty{display:none}
+
+/* ================= FX: confetti sparks ================= */
+.spark{
+  position:fixed; pointer-events:none; z-index:9999;
+  width:8px; height:8px; border-radius:2px;
+  animation:floatUp 1.1s var(--ease) forwards;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width:480px){
+  body{padding:0 12px 140px}
+  #sheet{padding:18px}
+  .call .v{font-size:2rem}
+  .noprint{flex-direction:column}
+  .noprint button{width:100%}
+}
+
+/* ================= PRINT ================= */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff; padding:0; max-width:none; animation:none}
+  .hdr{margin:0 0 14px; border-image:none; border-bottom:10px solid var(--ink); animation:none}
+  .hdr::after,.hdr::before,.call::after,#sheet::before{display:none}
+  #editor,.noprint,#sample,h2::before{display:none!important}
+  #sheet{box-shadow:none; border:1px solid #ddd; animation:none}
+  tr{animation:none}
+  .call,.hdr,td:first-child{print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  tr{break-inside:avoid}
+  td button, td:has(button){display:none!important}
+}
+
+/* ================= A11Y ================= */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important; transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <h1><span class="clap">🎬</span> Call Sheet</h1>
+  <div class="tag">everyone <b>where</b> they need to be, <b>when</b> they need to be</div>
+</header>
+
+<div id="editor">
+  <button id="sample">✨ Load sample shoot day</button>
+
+  <h2>Shoot day</h2>
+  <form id="day">
+    <label>Date<input type="date" name="date"></label>
+    <label>Location<input name="location" placeholder="Studio 2, Kochi"></label>
+    <label>General call time<input type="time" name="call"></label>
+  </form>
+
+  <h2>Add scene</h2>
+  <form id="scene">
+    <label>Scene number<input name="no" required placeholder="e.g. 4"></label>
+    <label>Description<input name="desc" required placeholder="INT. Kitchen, morning"></label>
+    <label>Time<input type="time" name="time" required></label>
+    <button>＋ Add scene</button>
+  </form>
+
+  <h2>Add cast</h2>
+  <form id="cast">
+    <label>Name<input name="name" required placeholder="Anu"></label>
+    <label>Character<input name="role" required placeholder="Meera"></label>
+    <label>Call time<input type="time" name="time" required></label>
+    <button>＋ Add cast</button>
+  </form>
+
+  <h2>Paste scene list</h2>
+  <div class="block">
+    <textarea id="paste" rows="3"
+      placeholder="12 Kitchen argument 9:30am&#10;15 Bus stop 2:00pm"></textarea>
+    <button id="import">⚡ Import scenes</button>
+    <p id="msg" role="status"></p>
+  </div>
+</div>
+
+<section id="sheet" aria-live="polite"></section>
+
+<div class="noprint">
+  <button id="share">🔗 Copy share link</button>
+  <button id="print">🖨 Print / save PDF</button>
+  <button id="copy" hidden>✏️ Edit a copy</button>
+</div>
+
+<script src="core.js"></script>
+<script>
+/* ---------- fallbacks if core.js missing ---------- */
+if (typeof window.normalise !== 'function')
+  window.normalise = o => Object.assign({date:'',location:'',call:'',scenes:[],cast:[]}, o||{});
+if (typeof window.byTime !== 'function')
+  window.byTime = arr => [...arr].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+if (typeof window.encode !== 'function')
+  window.encode = o => encodeURIComponent(JSON.stringify(o));
+if (typeof window.decode !== 'function')
+  window.decode = s => JSON.parse(decodeURIComponent(s));
+if (typeof window.parseScenes !== 'function')
+  window.parseScenes = txt => {
+    const scenes=[], skipped=[];
+    for (const raw of (txt||'').split('\n')) {
+      const line = raw.trim(); if(!line) continue;
+      const m = line.match(/^(\S+)\s+(.+?)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)$/i);
+      if(!m){skipped.push(line);continue;}
+      let [,no,desc,t]=m;
+      const mm=t.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+      let h=+mm[1], min=+(mm[2]||0), ap=(mm[3]||'').toLowerCase();
+      if(ap==='pm'&&h<12)h+=12; if(ap==='am'&&h===12)h=0;
+      scenes.push({no,desc:desc.trim(),time:String(h).padStart(2,'0')+':'+String(min).padStart(2,'0')});
+    }
+    return {scenes,skipped};
+  };
+
+/* ---------- app ---------- */
+const $ = s => document.querySelector(s);
+const KEY = 'callsheet';
+let viewing = false, state;
+
+function load() {
+  viewing = location.hash.startsWith('#s=');
+  try {
+    state = viewing ? decode(location.hash.slice(3))
+      : normalise(JSON.parse(localStorage.getItem(KEY)));
+  } catch {
+    state = normalise();
+    if (viewing) alert('This share link is broken.');
+  }
+  $('#editor').hidden = viewing;
+  $('#copy').hidden = !viewing;
+  for (const k of ['date','location','call']) $('#day').elements[k].value = state[k] || '';
+  render();
+}
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { $('#msg').textContent = 'Could not save in this browser.'; }
+  render();
+}
+
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function table(title, key, label){
+  const items = byTime(state[key] || []);
+  const frag = document.createDocumentFragment();
+  frag.append(el('h2', title));
+  if (!items.length){ frag.append(el('p','Nothing added yet.','empty')); return frag; }
+  const t = document.createElement('table');
+  for (const item of items){
+    const tr = t.insertRow();
+    tr.append(el('td', item.time), el('td', label(item)));
+    if (!viewing){
+      const b = el('button','✕');
+      b.setAttribute('aria-label','Remove');
+      b.onclick = () => { state[key].splice(state[key].indexOf(item),1); save(); };
+      tr.insertCell().append(b);
+    }
+  }
+  frag.append(t);
+  return frag;
+}
+
+function render(){
+  $('#sample').hidden = !!(state.date||state.location||state.call||
+    (state.scenes&&state.scenes.length)||(state.cast&&state.cast.length));
+
+  const date = state.date
+    ? new Date(state.date+'T00:00').toLocaleDateString(undefined,{dateStyle:'full'})
+    : 'Date not set';
+
+  const loc = el('p','', 'loc');
+  const pin = el('span','📍','pin');
+  loc.append(pin, document.createTextNode(' ' + (state.location || 'Location not set')));
+
+  const call = el('div','', 'call');
+  call.append(
+    el('div','General call','k'),
+    el('div', state.call || '--:--','v')
+  );
+
+  const sheet = $('#sheet');
+  sheet.replaceChildren(
+    el('h2', date),
+    loc,
+    call,
+    table('Cast calls','cast', c=>`${c.name} as ${c.role}`),
+    table('Scenes','scenes', s=>`Sc ${s.no}: ${s.desc}`)
+  );
+ 
+}
+
+/* ---------- feedback FX ---------- */
+function sparks(x, y, n=14){
+  const colors = ['#ffc933','#ffb200','#ffe27a','#ff8b3d'];
+  for (let i=0;i<n;i++){
+    const s = document.createElement('div');
+    s.className='spark';
+    s.style.left = (x + (Math.random()-.5)*90) + 'px';
+    s.style.top  = (y + (Math.random()-.5)*30) + 'px';
+    s.style.background = colors[i%colors.length];
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    s.style.animationDelay = (Math.random()*0.15)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 1300);
+  }
+}
+function bump(btn){
+  btn.style.animation='none'; void btn.offsetWidth;
+  btn.style.animation='clap .45s var(--ease)';
+}
+
+/* ---------- events ---------- */
+$('#sample').onclick = e => {
+  state = normalise({
+    date:'2026-12-20', location:'Studio 2, Kochi', call:'06:30',
+    scenes:[{no:'4',desc:'INT. Kitchen, morning argument',time:'08:00'},
+            {no:'7',desc:'EXT. Bus stop, rain',time:'11:30'}],
+    cast:[{name:'Anu',role:'Meera',time:'07:00'},
+          {name:'Rahul',role:'Arjun',time:'10:30'}]
+  });
+  for (const k of ['date','location','call']) $('#day').elements[k].value = state[k];
+  save();
+  const r = e.currentTarget.getBoundingClientRect();
+  sparks(r.left + r.width/2, r.top);
+};
+
+$('#day').oninput = e => { state[e.target.name] = e.target.value; save(); };
+$('#day').onsubmit = e => e.preventDefault();
+
+for (const [id,key] of [['#scene','scenes'],['#cast','cast']]){
+  $(id).onsubmit = e => {
+    e.preventDefault();
+    state[key].push(Object.fromEntries(new FormData(e.target)));
+    e.target.reset();
+    save();
+    const b = e.submitter || e.target.querySelector('button');
+    if (b){ bump(b); const r=b.getBoundingClientRect(); sparks(r.left+r.width/2, r.top, 10); }
+  };
+}
+
+$('#import').onclick = () => {
+  const { scenes, skipped } = parseScenes($('#paste').value);
+  state.scenes.push(...scenes);
+  $('#paste').value = skipped.join('\n');
+  $('#msg').textContent = `Added ${scenes.length}. Could not read ${skipped.length}.`;
+  save();
+  if (scenes.length){
+    const r = $('#import').getBoundingClientRect();
+    sparks(r.left+r.width/2, r.top, 12);
+  }
+};
+
+$('#share').onclick = async () => {
+  const url = location.href.split('#')[0] + '#s=' + encode(state);
+  try { await navigator.clipboard.writeText(url); alert('Link copied.'); }
+  catch { prompt('Copy this link:', url); }
+};
+
+$('#print').onclick = () => print();
+
+$('#copy').onclick = () => {
+  if (!confirm('This replaces the sheet saved on this device. Continue?')) return;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  history.replaceState(null,'',location.pathname);
+  load();
+};
+
+window.onhashchange = load;
+load();
+</script>
+</body>
+</html>
