@@ -222,15 +222,6 @@ button:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
 
 /* ================= TABLES ================= */
 table{width:100%; border-collapse:separate; border-spacing:0 8px; margin-top:4px}
-tr{
-  animation:riseSmall .45s var(--ease) both;
-}
-tr:nth-child(1){animation-delay:.05s}
-tr:nth-child(2){animation-delay:.1s}
-tr:nth-child(3){animation-delay:.15s}
-tr:nth-child(4){animation-delay:.2s}
-tr:nth-child(5){animation-delay:.25s}
-tr:nth-child(6){animation-delay:.3s}
 td{
   padding:14px 10px; vertical-align:middle; overflow-wrap:anywhere;
   background:#faf7ef; transition:background .25s var(--ease), transform .25s var(--ease);
@@ -260,7 +251,6 @@ td:has(button){width:52px; background:transparent!important}
 
 /* ================= ACTION BAR ================= */
 .noprint{
-  position:sticky; bottom:14px; z-index:20;
   display:flex; gap:10px; flex-wrap:wrap; margin-top:24px;
   padding:10px; border-radius:16px;
   background:rgba(255,255,255,.75);
@@ -292,8 +282,6 @@ td:has(button){width:52px; background:transparent!important}
   body{padding:0 12px 140px}
   #sheet{padding:18px}
   .call .v{font-size:2rem}
-  .noprint{flex-direction:column}
-  .noprint button{width:100%}
 }
 
 /* ================= PRINT ================= */
@@ -369,31 +357,6 @@ td:has(button){width:52px; background:transparent!important}
 
 <script src="core.js"></script>
 <script>
-/* ---------- fallbacks if core.js missing ---------- */
-if (typeof window.normalise !== 'function')
-  window.normalise = o => Object.assign({date:'',location:'',call:'',scenes:[],cast:[]}, o||{});
-if (typeof window.byTime !== 'function')
-  window.byTime = arr => [...arr].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-if (typeof window.encode !== 'function')
-  window.encode = o => encodeURIComponent(JSON.stringify(o));
-if (typeof window.decode !== 'function')
-  window.decode = s => JSON.parse(decodeURIComponent(s));
-if (typeof window.parseScenes !== 'function')
-  window.parseScenes = txt => {
-    const scenes=[], skipped=[];
-    for (const raw of (txt||'').split('\n')) {
-      const line = raw.trim(); if(!line) continue;
-      const m = line.match(/^(\S+)\s+(.+?)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)$/i);
-      if(!m){skipped.push(line);continue;}
-      let [,no,desc,t]=m;
-      const mm=t.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
-      let h=+mm[1], min=+(mm[2]||0), ap=(mm[3]||'').toLowerCase();
-      if(ap==='pm'&&h<12)h+=12; if(ap==='am'&&h===12)h=0;
-      scenes.push({no,desc:desc.trim(),time:String(h).padStart(2,'0')+':'+String(min).padStart(2,'0')});
-    }
-    return {scenes,skipped};
-  };
-
 /* ---------- app ---------- */
 const $ = s => document.querySelector(s);
 const KEY = 'callsheet';
