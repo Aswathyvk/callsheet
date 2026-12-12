@@ -364,6 +364,7 @@ td:has(button){width:52px; background:transparent!important}
   <button id="share">🔗 Copy share link</button>
   <button id="print">🖨 Print / save PDF</button>
   <button id="copy" hidden>✏️ Edit a copy</button>
+  <button id="clear">🗑 Clear all</button>
 </div>
 
 <script src="core.js"></script>
@@ -409,6 +410,7 @@ function load() {
   }
   $('#editor').hidden = viewing;
   $('#copy').hidden = !viewing;
+  $('#clear').hidden = viewing;
   for (const k of ['date','location','call']) $('#day').elements[k].value = state[k] || '';
   render();
 }
@@ -551,7 +553,11 @@ $('#copy').onclick = () => {
   history.replaceState(null,'',location.pathname);
   load();
 };
-
+$('#clear').onclick = () => {
+  if (!confirm('Clear the whole sheet?')) return;
+  localStorage.removeItem(KEY);
+  location.reload();
+};
 window.onhashchange = load;
 load();
 </script>
