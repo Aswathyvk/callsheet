@@ -528,7 +528,8 @@ $('#import').onclick = () => {
   const { scenes, skipped } = parseScenes($('#paste').value);
   state.scenes.push(...scenes);
   $('#paste').value = skipped.join('\n');
-  $('#msg').textContent = `Added ${scenes.length}. Could not read ${skipped.length}.`;
+ $('#msg').textContent = `Added ${scenes.length}.` +
+  (skipped.length ? ` Could not read ${skipped.length}. Use: number, description, time (12 Bus stop 9:30am).` : '');
   save();
   if (scenes.length){
     const r = $('#import').getBoundingClientRect();
